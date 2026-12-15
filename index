@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temario Interactivo - Examen Final de Matemáticas 5.º Grado</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Fredoka para estética educativa infantil/juvenil -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti para celebraciones -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        brandBlue: '#0028A8',
+                        brandLightBlue: '#E6F2FF',
+                        brandMint: '#10B981',
+                        brandOrange: '#F97316',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #ecfdf5 100%);
+            min-height: 100vh;
+        }
+        .math-grid-bg {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(0, 40, 168, 0.18);
+        }
+        .comma-highlight {
+            color: #F97316;
+            font-weight: 800;
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 math-grid-bg selection:bg-orange-200 selection:text-brandBlue">
+
+    <!-- NAVBAR / ENCABEZADO SUPERIOR -->
+    <header class="bg-white/95 backdrop-blur-md border-b-4 border-brandMint sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo / Título -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brandBlue to-blue-600 text-white flex items-center justify-center font-display text-2xl font-bold shadow-md">
+                    2<span class="text-orange-400">,</span>75
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-100 text-red-700 border border-red-200">
+                            🇵🇪 5.º Grado Primaria
+                        </span>
+                    </div>
+                    <h1 class="font-display text-lg sm:text-xl font-bold text-brandBlue leading-tight">
+                        Repaso Examen Final de Matemáticas
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Indicadores de Progreso y Botón Simulacro -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-2xl flex items-center gap-2 shadow-inner" title="Estrellas ganadas">
+                    <i class="fa-solid fa-star text-amber-400 text-lg drop-shadow-sm"></i>
+                    <span id="total-stars" class="font-display font-bold text-amber-800 text-base">0 / 33</span>
+                </div>
+
+                <button onclick="startExamSimulation()" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-display font-semibold px-4 py-2 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2 text-sm sm:text-base cursor-pointer">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>Simulacro Final</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main id="app-container" class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+        <!-- El contenido se renderiza dinámicamente mediante JS -->
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-slate-500 text-sm">
+        <p class="font-semibold text-slate-600">Guía Interactiva de Estudio • Currículo Nacional Perú (5.º Primaria)</p>
+        <p class="text-xs mt-1">Usa coma decimal (ej. 3,48) y moneda en Soles (S/). ¡Mucho éxito en tu examen!</p>
+    </footer>
+
+    <!-- JAVASCRIPT DE LA APLICACIÓN -->
+    <script>
+        // ==========================================
+        // BASE DE DATOS DE LOS 11 TEMAS Y EJERCICIOS
+        // ==========================================
+        const TOPICS = [
+            {
+                id: 1,
+                area: 'Aritmética',
+                title: 'Números decimales',
+                badge: '3,48',
+                icon: 'fa-hashtag',
+                color: 'blue',
+                description: 'Lectura, escritura, tablero posicional (décimos, centésimos, milésimos) y comparación.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            Un <strong>número decimal</strong> tiene dos partes separadas por una <span class="comma-highlight">coma decimal ( , )</span>: la <strong>parte entera</strong> a la izquierda y la <strong>parte decimal</strong> a la derecha.
+                        </p>
+                        <!-- Tablero Posicional Visual -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full max-w-lg mx-auto text-center border-collapse rounded-2xl overflow-hidden shadow-sm border border-blue-200">
+                                <thead>
+                                    <tr class="bg-brandBlue text-white font-display text-sm">
+                                        <th class="p-2 border-r border-blue-400">Unidades (U)</th>
+                                        <th class="p-2 bg-orange-500 text-white">Coma</th>
+                                        <th class="p-2 border-r border-blue-400">Décimos (d)</th>
+                                        <th class="p-2 border-r border-blue-400">Centésimos (c)</th>
+                                        <th class="p-2">Milésimos (m)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white font-bold text-xl">
+                                    <tr>
+                                        <td class="p-3 border-r border-slate-200 text-brandBlue">3</td>
+                                        <td class="p-3 bg-orange-50 text-orange-600 text-2xl">,</td>
+                                        <td class="p-3 border-r border-slate-200 text-emerald-600">4</td>
+                                        <td class="p-3 border-r border-slate-200 text-emerald-600">8</td>
+                                        <td class="p-3 text-slate-300">0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="bg-blue-50 border-l-4 border-brandBlue p-4 rounded-r-2xl">
+                            <p class="font-bold text-brandBlue mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> ¿Cómo se lee 3<span class="comma-highlight">,</span>48?</p>
+                            <p class="text-slate-700">Se lee: <strong>"Tres enteros, cuarenta y ocho centésimos"</strong> (porque la última cifra cae en los centésimos).</p>
+                        </div>
+                        <div class="bg-emerald-50 border-l-4 border-brandMint p-4 rounded-r-2xl">
+                            <p class="font-bold text-emerald-800 mb-1"><i class="fa-solid fa-scale-balanced mr-1"></i> Truco para comparar:</p>
+                            <p class="text-slate-700 text-sm">Completa con ceros a la derecha para igualar cifras: <strong>2,5</strong> es igual a <strong>2,50</strong>. Como 50 &gt; 48, entonces <strong>2,5 &gt; 2,48</strong>.</p>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: '¿Cómo se lee correctamente el número decimal 3,48?',
+                        options: [
+                            'Tres enteros, cuarenta y ocho décimos',
+                            'Tres enteros, cuarenta y ocho centésimos',
+                            'Tres enteros, cuarenta y ocho milésimos',
+                            'Trescientos cuarenta y ocho enteros'
+                        ],
+                        answer: 1,
+                        explanation: 'El 8 ocupa la segunda posición después de la coma (centésimos). Por lo tanto, se lee: "Tres enteros, cuarenta y ocho centésimos".'
+                    },
+                    {
+                        q: '¿Cuál de los siguientes números decimales es el MAYOR?',
+                        options: ['4,7', '4,69', '4,09', '4,685'],
+                        answer: 0,
+                        explanation: 'Si igualamos a milésimos completando con ceros: 4,700; 4,690; 4,090; 4,685. ¡4,700 es el mayor!'
+                    },
+                    {
+                        q: 'Escribe en número decimal: "Doce enteros, cinco centésimos".',
+                        options: ['12,5', '12,005', '12,05', '1,25'],
+                        answer: 2,
+                        explanation: 'Como dice "centésimos", debe haber 2 cifras decimales. El 5 va en el segundo lugar: 12,05.'
+                    },
+                    {
+                        q: 'En el número 17,936, ¿qué cifra ocupa el lugar de los décimos?',
+                        options: ['7', '3', '6', '9'],
+                        answer: 3,
+                        explanation: 'La primera cifra inmediatamente a la derecha de la coma decimal corresponde a los décimos, que es el 9.'
+                    },
+                    {
+                        q: '¿Qué signo corresponde entre 5,40 _____ 5,4 ?',
+                        options: ['>', '<', '=', 'No se puede saber'],
+                        answer: 2,
+                        explanation: 'Los ceros a la derecha en la parte decimal no cambian el valor del número: 5,40 es exactamente igual (=) a 5,4.'
+                    }
+                ]
+            },
+            {
+                id: 2,
+                area: 'Aritmética',
+                title: 'Adición y sustracción de decimales',
+                badge: '2,40 + 1,35',
+                icon: 'fa-plus-minus',
+                color: 'emerald',
+                description: 'Suma y resta alineando siempre la coma decimal en una misma columna.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            La regla de oro para sumar o restar decimales es: <strong>¡Alinear siempre la coma decimal en columna!</strong> Si faltan cifras, completamos con ceros.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Ejemplo Suma -->
+                            <div class="bg-white p-4 rounded-2xl border-2 border-emerald-200 shadow-sm">
+                                <span class="text-xs font-bold uppercase bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full">Ejemplo de Adición</span>
+                                <div class="font-mono text-xl font-bold text-right w-40 mx-auto mt-3 space-y-1">
+                                    <div>2<span class="comma-highlight">,</span>40</div>
+                                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-emerald-600">+</span> 1<span class="comma-highlight">,</span>35</div>
+                                    <div class="text-brandBlue pt-1">3<span class="comma-highlight">,</span>75</div>
+                                </div>
+                            </div>
+                            <!-- Ejemplo Resta -->
+                            <div class="bg-white p-4 rounded-2xl border-2 border-orange-200 shadow-sm">
+                                <span class="text-xs font-bold uppercase bg-orange-100 text-orange-800 px-2 py-1 rounded-full">Ejemplo de Sustracción</span>
+                                <div class="font-mono text-xl font-bold text-right w-40 mx-auto mt-3 space-y-1">
+                                    <div>4<span class="comma-highlight">,</span>80</div>
+                                    <div class="border-b-2 border-slate-800 pb-1"><span class="text-orange-600">−</span> 2<span class="comma-highlight">,</span>15</div>
+                                    <div class="text-brandBlue pt-1">2<span class="comma-highlight">,</span>65</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: 'Calcula el resultado de: 2,40 + 1,35',
+                        options: ['3,75', '3,65', '4,75', '3,05'],
+                        answer: 0,
+                        explanation: 'Alineando las comas: 0+5=5; 4+3=7; coma; 2+1=3. Resultado: 3,75.'
+                    },
+                    {
+                        q: 'Resuelve la siguiente sustracción: 4,80 − 2,15',
+                        options: ['2,75', '2,65', '2,55', '1,65'],
+                        answer: 1,
+                        explanation: 'Restando centésimos: 10−5=5 (prestamos 1 al 8, queda 7). Décimos: 7−1=6. Enteros: 4−2=2. Resultado: 2,65.'
+                    },
+                    {
+                        q: '¿Cuánto es 8 − 3,45 ? (Recuerda escribir 8 como 8,00)',
+                        options: ['5,45', '5,55', '4,55', '4,65'],
+                        answer: 2,
+                        explanation: 'Escribimos 8 como 8,00 y restamos 3,45: 8,00 − 3,45 = 4,55.'
+                    },
+                    {
+                        q: 'Suma: 12,5 + 3,48',
+                        options: ['15,53', '15,98', '47,3', '16,08'],
+                        answer: 1,
+                        explanation: 'Completamos 12,5 con un cero -> 12,50 + 3,48 = 15,98.'
+                    },
+                    {
+                        q: 'Si a 10,5 le restas 4,75, ¿qué número obtienes?',
+                        options: ['6,25', '5,75', '6,75', '5,85'],
+                        answer: 1,
+                        explanation: '10,50 − 4,75 = 5,75.'
+                    }
+                ]
+            },
+            {
+                id: 3,
+                area: 'Aritmética',
+                title: 'Situaciones con números decimales',
+                badge: 'S/ 4,50',
+                icon: 'fa-coins',
+                color: 'amber',
+                description: 'Problemas cotidianos con precios en Soles peruanos (S/), compras, pesos y vueltos.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            En el Perú usamos el <strong>Sol (S/)</strong> como moneda, y los céntimos se representan con dos cifras decimales.
+                        </p>
+                        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-emerald-600 text-white font-bold px-3 py-1 rounded-xl text-lg shadow-sm">S/ 4,50</span>
+                                <span class="font-bold text-amber-900">Significa: 4 soles con 50 céntimos</span>
+                            </div>
+                            <p class="text-sm text-slate-700 mt-2">
+                                <strong>Pasos para resolver problemas:</strong><br>
+                                1. Identifica los datos (precios, cantidades).<br>
+                                2. Si compras varias cosas, <strong>suma</strong> los precios.<br>
+                                3. Si pagas con un billete y te piden el <strong>vuelto</strong>, <strong>resta</strong> el total gastado al billete con el que pagaste.
+                            </p>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: 'Mateo compra un cuaderno a S/ 4,50 y un lapicero a S/ 2,30. Si paga con un billete de S/ 10, ¿cuánto recibe de vuelto?',
+                        options: ['S/ 6,80', 'S/ 3,20', 'S/ 4,20', 'S/ 3,80'],
+                        answer: 1,
+                        explanation: '1° Gasto total: 4,50 + 2,30 = S/ 6,80. 2° Vuelto: 10,00 − 6,80 = S/ 3,20.'
+                    },
+                    {
+                        q: 'Camila tiene S/ 15,80 y su abuelita le regala S/ 12,50. ¿Cuánto dinero tiene ahora Camila?',
+                        options: ['S/ 27,30', 'S/ 28,30', 'S/ 28,13', 'S/ 27,13'],
+                        answer: 1,
+                        explanation: 'Sumamos ambas cantidades: 15,80 + 12,50 = S/ 28,30.'
+                    },
+                    {
+                        q: 'Una botella de jugo cuesta S/ 3,75 y una empanada S/ 4,50. ¿Cuánto se pagará por ambos productos?',
+                        options: ['S/ 7,25', 'S/ 8,15', 'S/ 8,25', 'S/ 7,80'],
+                        answer: 2,
+                        explanation: 'Sumamos ambos precios: 3,75 + 4,50 = S/ 8,25.'
+                    },
+                    {
+                        q: 'Rodrigo mide 1,42 m y su hermana menor mide 1,18 m. ¿Cuánto más alto es Rodrigo que su hermana?',
+                        options: ['0,24 m', '0,34 m', '0,26 m', '1,24 m'],
+                        answer: 0,
+                        explanation: 'Restamos las estaturas: 1,42 − 1,18 = 0,24 m (24 centímetros).'
+                    },
+                    {
+                        q: 'Valeria tenía S/ 20,00. Compró una cartuchera a S/ 13,40. ¿Cuánto dinero le quedó?',
+                        options: ['S/ 7,60', 'S/ 6,60', 'S/ 6,40', 'S/ 7,40'],
+                        answer: 1,
+                        explanation: 'Restamos: 20,00 − 13,40 = S/ 6,60.'
+                    }
+                ]
+            },
+            {
+                id: 4,
+                area: 'Aritmética',
+                title: 'Multiplicación de decimales',
+                badge: '1,2 × 0,5',
+                icon: 'fa-xmark',
+                color: 'indigo',
+                description: 'Multiplica como números naturales y cuenta el total de cifras decimales.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            Para multiplicar dos números decimales, sigue estos 2 pasos súper fáciles:
+                        </p>
+                        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 space-y-2">
+                            <p><strong>Paso 1:</strong> Multiplica los números como si no tuvieran coma.</p>
+                            <p><strong>Paso 2:</strong> Cuenta cuántas cifras decimales tienen en total los dos factores y coloca la coma en el resultado contando de derecha a izquierda.</p>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 mt-2 text-center">
+                                <p class="font-mono text-lg font-bold">
+                                    1,<span class="text-orange-600 underline">2</span> (1 decimal) × 0,<span class="text-orange-600 underline">5</span> (1 decimal)
+                                </p>
+                                <p class="text-sm text-slate-600 mt-1">12 × 5 = 60 → con 2 cifras decimales es <strong>0,60</strong> (o <strong>0,6</strong>)</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: 'Calcula: 1,2 × 0,5',
+                        options: ['6,0', '0,06', '0,6', '1,7'],
+                        answer: 2,
+                        explanation: '12 × 5 = 60. Como 1,2 tiene 1 decimal y 0,5 tiene 1 decimal, el resultado lleva 2 decimales: 0,60 = 0,6.'
+                    },
+                    {
+                        q: '¿Cuánto es 2,5 × 4 ?',
+                        options: ['1,0', '10', '100', '8,5'],
+                        answer: 1,
+                        explanation: '25 × 4 = 100. Como hay 1 cifra decimal en 2,5, corremos la coma 1 lugar: 10,0 = 10.'
+                    },
+                    {
+                        q: 'Resuelve: 0,3 × 0,4',
+                        options: ['1,2', '0,12', '0,012', '0,7'],
+                        answer: 1,
+                        explanation: '3 × 4 = 12. Hay 2 cifras decimales en total (una en 0,3 y otra en 0,4), así que resulta 0,12.'
+                    },
+                    {
+                        q: 'Un kilogramo de manzanas cuesta S/ 3,20. ¿Cuánto costarán 3 kilogramos?',
+                        options: ['S/ 9,60', 'S/ 9,20', 'S/ 6,20', 'S/ 96,0'],
+                        answer: 0,
+                        explanation: 'Multiplicamos 3,20 × 3 = 9,60. Costarán S/ 9,60.'
+                    },
+                    {
+                        q: 'Multiplica por 100: ¿Cuánto es 4,385 × 100 ?',
+                        options: ['43,85', '438,5', '4385', '0,4385'],
+                        answer: 1,
+                        explanation: 'Al multiplicar por 100 (tiene dos ceros), la coma decimal avanza 2 lugares hacia la derecha: 438,5.'
+                    }
+                ]
+            },
+            {
+                id: 5,
+                area: 'Aritmética',
+                title: 'División de números decimales',
+                badge: '6 ÷ 0,5 | 2,4 ÷ 0,6',
+                icon: 'fa-divide',
+                color: 'cyan',
+                description: 'Dos casos clave: Un entero entre un decimal y dos números decimales.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            El secreto para dividir con decimales en el divisor es <strong>eliminar la coma del divisor</strong> multiplicando ambos números por 10, 100, etc.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Subcaso 1 -->
+                            <div class="bg-cyan-50 border-2 border-cyan-200 p-4 rounded-2xl">
+                                <h4 class="font-display font-bold text-cyan-900 mb-1">Caso 1: Entero ÷ Decimal</h4>
+                                <p class="text-sm text-slate-700 mb-2">Ejemplo: <strong>6 ÷ 0,5</strong></p>
+                                <p class="text-xs bg-white p-2.5 rounded-xl text-slate-700">
+                                    Como <strong>0,5</strong> tiene 1 decimal, multiplicamos ambos por 10:<br>
+                                    (6 × 10) ÷ (0,5 × 10) = <strong>60 ÷ 5 = 12</strong>
+                                </p>
+                            </div>
+                            <!-- Subcaso 2 -->
+                            <div class="bg-blue-50 border-2 border-blue-200 p-4 rounded-2xl">
+                                <h4 class="font-display font-bold text-brandBlue mb-1">Caso 2: Decimal ÷ Decimal</h4>
+                                <p class="text-sm text-slate-700 mb-2">Ejemplo: <strong>2,4 ÷ 0,6</strong></p>
+                                <p class="text-xs bg-white p-2.5 rounded-xl text-slate-700">
+                                    Ambos tienen 1 decimal. Multiplicamos por 10:<br>
+                                    (2,4 × 10) ÷ (0,6 × 10) = <strong>24 ÷ 6 = 4</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: 'Caso 1 (Entero entre decimal): Calcula 6 ÷ 0,5',
+                        options: ['3', '1,2', '12', '30'],
+                        answer: 2,
+                        explanation: 'Multiplicamos ambos por 10 para quitar la coma: 60 ÷ 5 = 12.'
+                    },
+                    {
+                        q: 'Caso 2 (Dos decimales): Calcula 2,4 ÷ 0,6',
+                        options: ['4', '0,4', '40', '1,4'],
+                        answer: 0,
+                        explanation: 'Multiplicamos ambos por 10: 24 ÷ 6 = 4.'
+                    },
+                    {
+                        q: '¿Cuánto es 8 ÷ 0,2 ?',
+                        options: ['4', '16', '40', '1,6'],
+                        answer: 2,
+                        explanation: 'Multiplicamos por 10 ambos términos: 80 ÷ 2 = 40.'
+                    },
+                    {
+                        q: 'Resuelve: 3,6 ÷ 0,9',
+                        options: ['0,4', '4', '40', '3'],
+                        answer: 1,
+                        explanation: 'Al multiplicar ambos por 10 obtenemos: 36 ÷ 9 = 4.'
+                    },
+                    {
+                        q: 'Se quieren repartir 5 litros de jugo en botellas de 0,25 litros. ¿Cuántas botellas se llenarán?',
+                        options: ['2 botellas', '20 botellas', '12,5 botellas', '25 botellas'],
+                        answer: 1,
+                        explanation: 'Dividimos 5 ÷ 0,25. Multiplicando ambos por 100 (por tener 2 decimales): 500 ÷ 25 = 20 botellas.'
+                    }
+                ]
+            },
+            {
+                id: 6,
+                area: 'Aritmética',
+                title: 'Operaciones combinadas con decimales',
+                badge: '(1,5 + 0,5) × 2',
+                icon: 'fa-layer-group',
+                color: 'purple',
+                description: 'Respetamos el orden de jerarquía: paréntesis, multiplicación/división y sumas/restas.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            Para resolver operaciones combinadas sin equivocarte, respeta siempre la <strong>jerarquía de operaciones</strong>:
+                        </p>
+                        <ol class="list-decimal list-inside space-y-1.5 bg-purple-50 border-2 border-purple-200 p-4 rounded-2xl text-slate-800 font-semibold text-sm">
+                            <li>Primero los signos de agrupación: <strong>paréntesis ( )</strong>.</li>
+                            <li>Luego las <strong>multiplicaciones (×)</strong> y <strong>divisiones (÷)</strong> de izquierda a derecha.</li>
+                            <li>Al final las <strong>adiciones (+)</strong> y <strong>sustracciones (−)</strong> de izquierda a derecha.</li>
+                        </ol>
+                        <div class="bg-white border border-slate-200 p-3 rounded-xl text-center font-mono">
+                            <p class="font-bold text-purple-900">(1,5 + 0,5) × 2</p>
+                            <p class="text-sm text-slate-600">↓ Primero el paréntesis</p>
+                            <p class="font-bold text-brandBlue">2,0 × 2 = <span class="text-emerald-600 text-lg">4</span></p>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: 'Resuelve: (1,5 + 0,5) × 2',
+                        options: ['2,5', '4', '3,5', '4,5'],
+                        answer: 1,
+                        explanation: '1° Paréntesis: 1,5 + 0,5 = 2,0. 2° Multiplicación: 2 × 2 = 4.'
+                    },
+                    {
+                        q: 'Calcula respetando la jerarquía: 5,4 − 1,2 × 2',
+                        options: ['8,4', '3,0', '4,2', '2,0'],
+                        answer: 1,
+                        explanation: '1° Multiplicación: 1,2 × 2 = 2,4. 2° Resta: 5,4 − 2,4 = 3,0.'
+                    },
+                    {
+                        q: 'Resuelve: (6,4 − 2,4) ÷ 0,5',
+                        options: ['2', '8', '0,8', '4'],
+                        answer: 1,
+                        explanation: '1° Paréntesis: 6,4 − 2,4 = 4,0. 2° División: 4 ÷ 0,5 = 40 ÷ 5 = 8.'
+                    },
+                    {
+                        q: '¿Cuál es el resultado de 3,5 + 2,5 × 4 ?',
+                        options: ['24', '13,5', '10,5', '12,5'],
+                        answer: 1,
+                        explanation: 'Primero multiplicamos: 2,5 × 4 = 10. Luego sumamos: 3,5 + 10 = 13,5.'
+                    },
+                    {
+                        q: 'Calcula: (3,2 + 1,8) × (4,5 − 2,5)',
+                        options: ['7', '10', '9', '12'],
+                        answer: 1,
+                        explanation: '1° Primer paréntesis: 3,2 + 1,8 = 5. 2° Segundo paréntesis: 4,5 − 2,5 = 2. 3° Multiplicación: 5 × 2 = 10.'
+                    }
+                ]
+            },
+            {
+                id: 7,
+                area: 'Aritmética',
+                title: 'Fracciones equivalentes',
+                badge: '2/3 = 4/6',
+                icon: 'fa-chart-pie',
+                color: 'teal',
+                description: 'Fracciones que representan la misma cantidad por amplificación o simplificación.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            Dos fracciones son <strong>equivalentes</strong> cuando representan la misma parte de la unidad, aunque se escriban con números diferentes.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-teal-50 border-2 border-teal-200 p-4 rounded-2xl">
+                                <h4 class="font-bold text-teal-900 mb-1">1. Por Amplificación (×)</h4>
+                                <p class="text-sm text-slate-700">Multiplicamos numerador y denominador por un mismo número:</p>
+                                <p class="font-display font-bold text-lg text-center mt-2 text-brandBlue">
+                                    2/3 <span class="text-xs text-orange-600">(×2 arriba y abajo)</span> = 4/6
+                                </p>
+                            </div>
+                            <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl">
+                                <h4 class="font-bold text-emerald-900 mb-1">2. Por Simplificación (÷)</h4>
+                                <p class="text-sm text-slate-700">Dividimos numerador y denominador entre un mismo divisor:</p>
+                                <p class="font-display font-bold text-lg text-center mt-2 text-brandBlue">
+                                    6/8 <span class="text-xs text-orange-600">(÷2 arriba y abajo)</span> = 3/4
+                                </p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-center text-slate-600 bg-white p-2 rounded-xl border border-slate-200">
+                            💡 <strong>Comprobación en aspa:</strong> 2/3 = 4/6 porque 2 × 6 = 12 y 3 × 4 = 12.
+                        </p>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: '¿Cuál de las siguientes fracciones es equivalente a 3/5 ?',
+                        options: ['6/15', '9/15', '9/10', '6/8'],
+                        answer: 1,
+                        explanation: 'Si amplificamos 3/5 multiplicando numerador y denominador por 3: (3×3)/(5×3) = 9/15.'
+                    },
+                    {
+                        q: 'Halla el valor de "x" para que las fracciones sean equivalentes: 4/7 = x/21',
+                        options: ['8', '12', '16', '28'],
+                        answer: 1,
+                        explanation: 'Para pasar de 7 a 21 se multiplicó por 3. Entonces multiplicamos el numerador: 4 × 3 = 12.'
+                    },
+                    {
+                        q: 'Simplifica la fracción 12/18 hasta obtener su fracción irreductible equivalente:',
+                        options: ['6/9', '4/6', '2/3', '3/4'],
+                        answer: 2,
+                        explanation: 'Dividimos numerador y denominador entre 6: 12÷6 = 2 y 18÷6 = 3. Resulta 2/3.'
+                    },
+                    {
+                        q: '¿Cuál de estas fracciones NO es equivalente a 1/2 ?',
+                        options: ['5/10', '7/14', '6/10', '9/18'],
+                        answer: 2,
+                        explanation: 'En 1/2 el denominador es el doble del numerador. En 6/10, 10 no es el doble de 6.'
+                    },
+                    {
+                        q: 'Calcula "m" si se cumple que: m/9 = 10/18',
+                        options: ['4', '5', '6', '18'],
+                        answer: 1,
+                        explanation: 'Simplificando 10/18 entre 2 obtenemos 5/9. Por lo tanto, m = 5.'
+                    }
+                ]
+            },
+            {
+                id: 8,
+                area: 'Aritmética',
+                title: 'Razón aritmética',
+                badge: 'a − b = r',
+                icon: 'fa-scale-unbalanced',
+                color: 'rose',
+                description: 'Comparación de dos cantidades mediante una sustracción (diferencia).',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            La <strong>razón aritmética</strong> es la comparación de dos cantidades mediante una <strong>sustracción (resta)</strong>. Nos indica en cuánto excede una cantidad a la otra.
+                        </p>
+                        <div class="bg-rose-50 border-2 border-rose-200 p-4 rounded-2xl text-center">
+                            <p class="font-display text-2xl font-bold text-rose-900">a − b = r</p>
+                            <div class="flex justify-center gap-4 text-xs font-bold mt-2 flex-wrap">
+                                <span class="bg-white px-2.5 py-1 rounded-lg text-slate-700 border"><strong>a</strong>: Antecedente</span>
+                                <span class="bg-white px-2.5 py-1 rounded-lg text-slate-700 border"><strong>b</strong>: Consecuente</span>
+                                <span class="bg-rose-600 px-2.5 py-1 rounded-lg text-white"><strong>r</strong>: Razón aritmética</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-700 bg-white p-3 rounded-xl border border-slate-200">
+                            <strong>Ejemplo:</strong> Si Lucía tiene 14 años y su hermano tiene 9 años, la razón aritmética de sus edades es: <strong>14 − 9 = 5 años</strong>.
+                        </p>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: 'Halla la razón aritmética de 45 y 28.',
+                        options: ['73', '17', '27', '15'],
+                        answer: 1,
+                        explanation: 'La razón aritmética es la resta: 45 − 28 = 17.'
+                    },
+                    {
+                        q: 'Carlos tiene 38 canicas y Pedro tiene 23 canicas. ¿Cuál es la razón aritmética de las canicas de Carlos y Pedro?',
+                        options: ['15', '61', '13', '25'],
+                        answer: 0,
+                        explanation: 'Comparamos por diferencia: 38 − 23 = 15.'
+                    },
+                    {
+                        q: 'En una razón aritmética, el antecedente es 52 y el consecuente es 19. ¿Cuál es el valor de la razón?',
+                        options: ['33', '43', '71', '23'],
+                        answer: 0,
+                        explanation: 'Antecedente − Consecuente = Razón → 52 − 19 = 33.'
+                    },
+                    {
+                        q: 'La razón aritmética de dos números es 14. Si el número menor (consecuente) es 26, ¿cuál es el número mayor?',
+                        options: ['12', '40', '30', '38'],
+                        answer: 1,
+                        explanation: 'Si a − 26 = 14, entonces a = 14 + 26 = 40.'
+                    },
+                    {
+                        q: 'Una mochila cuesta S/ 85 y una lonchera S/ 37. ¿Cuál es la razón aritmética de sus precios?',
+                        options: ['S/ 48', 'S/ 52', 'S/ 42', 'S/ 122'],
+                        answer: 0,
+                        explanation: 'Restamos ambos precios: 85 − 37 = S/ 48.'
+                    }
+                ]
+            },
+            {
+                id: 9,
+                area: 'Álgebra',
+                title: 'Inecuaciones',
+                badge: 'x + 4 < 9',
+                icon: 'fa-less-than-equal',
+                color: 'orange',
+                description: 'Desigualdades en los números naturales (ℕ) y cálculo del Conjunto Solución (C.S.).',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            Una <strong>inecuación</strong> es una desigualdad con una incógnita (<strong>x</strong>) que usa los signos: <strong>&lt;</strong> (menor que), <strong>&gt;</strong> (mayor que), <strong>≤</strong> (menor o igual) o <strong>≥</strong> (mayor o igual).
+                        </p>
+                        <div class="bg-orange-50 border-2 border-orange-200 p-4 rounded-2xl">
+                            <p class="font-bold text-orange-900 mb-2">Ejemplo en los Números Naturales (ℕ = {0; 1; 2; 3...}):</p>
+                            <div class="bg-white p-3 rounded-xl font-mono text-sm space-y-1">
+                                <p>Resuelve: <strong>x + 4 &lt; 9</strong></p>
+                                <p class="text-slate-600">El +4 pasa restando al otro lado:</p>
+                                <p><strong>x &lt; 9 − 4</strong>  →  <strong>x &lt; 5</strong></p>
+                                <p class="text-brandBlue font-bold pt-1">C.S. = {0; 1; 2; 3; 4}</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600">
+                            ⚠️ Si el signo es <strong>≤</strong> (menor o igual), sí se incluye al número límite. Si es <strong>&lt;</strong>, no se incluye.
+                        </p>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: 'Halla el Conjunto Solución (C.S.) en ℕ de: x + 6 < 10',
+                        options: ['{0; 1; 2; 3; 4}', '{0; 1; 2; 3}', '{1; 2; 3}', '{5; 6; 7...}'],
+                        answer: 1,
+                        explanation: 'x < 10 − 6 → x < 4. Los números naturales menores que 4 son {0; 1; 2; 3}.'
+                    },
+                    {
+                        q: 'Resuelve en ℕ: x − 5 ≤ 3. ¿Cuál es el MAYOR valor natural que puede tomar "x"?',
+                        options: ['7', '8', '9', '2'],
+                        answer: 1,
+                        explanation: 'x ≤ 3 + 5 → x ≤ 8. Como dice "menor o igual que 8", el mayor valor posible es 8.'
+                    },
+                    {
+                        q: 'Halla el menor valor natural de "x" en: 2x > 10',
+                        options: ['5', '6', '4', '7'],
+                        answer: 1,
+                        explanation: 'x > 10 ÷ 2 → x > 5. Los naturales mayores que 5 son {6; 7; 8...}, por lo que el menor es 6.'
+                    },
+                    {
+                        q: 'Resuelve: 3x + 1 < 13. ¿Cuántos elementos tiene su C.S. en ℕ?',
+                        options: ['3 elementos', '4 elementos', '5 elementos', '2 elementos'],
+                        answer: 1,
+                        explanation: '3x < 13 − 1 → 3x < 12 → x < 4. C.S. = {0; 1; 2; 3}, tiene 4 elementos.'
+                    },
+                    {
+                        q: 'Calcula el C.S. en ℕ de: x + 7 ≥ 11',
+                        options: ['{4; 5; 6; ...}', '{5; 6; 7; ...}', '{0; 1; 2; 3; 4}', '{0; 1; 2; 3}'],
+                        answer: 0,
+                        explanation: 'x ≥ 11 − 7 → x ≥ 4. Como incluye al 4, C.S. = {4; 5; 6; ...}.'
+                    }
+                ]
+            },
+            {
+                id: 10,
+                area: 'Geometría',
+                title: 'Suma, Suplemento y Complemento de ángulos',
+                badge: 'C(x) y S(x)',
+                icon: 'fa-compass-drafting',
+                color: 'sky',
+                description: 'Ángulos consecutivos (90°, 180°, 360°), Complemento C(x) = 90° − x y Suplemento S(x) = 180° − x.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-sky-50 border-2 border-sky-200 p-4 rounded-2xl">
+                                <h4 class="font-display font-bold text-sky-900">Complemento: C(x)</h4>
+                                <p class="text-sm text-slate-700 mt-1">Lo que le falta a un ángulo para sumar <strong>90°</strong> (ángulo recto).</p>
+                                <p class="font-bold text-brandBlue text-center bg-white py-1.5 rounded-xl mt-2">C(x) = 90° − x</p>
+                                <p class="text-xs text-slate-600 mt-1 text-center">Ej: C(30°) = 90° − 30° = 60°</p>
+                            </div>
+                            <div class="bg-indigo-50 border-2 border-indigo-200 p-4 rounded-2xl">
+                                <h4 class="font-display font-bold text-indigo-900">Suplemento: S(x)</h4>
+                                <p class="text-sm text-slate-700 mt-1">Lo que le falta a un ángulo para sumar <strong>180°</strong> (ángulo llano).</p>
+                                <p class="font-bold text-brandBlue text-center bg-white py-1.5 rounded-xl mt-2">S(x) = 180° − x</p>
+                                <p class="text-xs text-slate-600 mt-1 text-center">Ej: S(110°) = 180° − 110° = 70°</p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-slate-200 p-3 rounded-2xl text-sm text-slate-700">
+                            <strong>Suma de ángulos consecutivos:</strong><br>
+                            • Sobre una recta (ángulo llano): suman <strong>180°</strong>.<br>
+                            • En un ángulo recto (cuadradito): suman <strong>90°</strong>.<br>
+                            • Alrededor de un punto (vuelta completa): suman <strong>360°</strong>.
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: 'Calcula el complemento de 35°, es decir: C(35°)',
+                        options: ['145°', '55°', '65°', '45°'],
+                        answer: 1,
+                        explanation: 'C(35°) = 90° − 35° = 55°.'
+                    },
+                    {
+                        q: 'Calcula el suplemento de 125°, es decir: S(125°)',
+                        options: ['55°', '65°', '35°', '45°'],
+                        answer: 0,
+                        explanation: 'S(125°) = 180° − 125° = 55°.'
+                    },
+                    {
+                        q: 'Observa el ángulo recto (90°). Calcula el valor de "x":',
+                        svg: `
+                            <svg viewBox="0 0 240 160" class="w-56 h-36 mx-auto bg-white rounded-xl border border-slate-200 p-2">
+                                <line x1="40" y1="130" x2="200" y2="130" stroke="#0028A8" stroke-width="3" />
+                                <line x1="40" y1="130" x2="40" y2="20" stroke="#0028A8" stroke-width="3" />
+                                <line x1="40" y1="130" x2="165" y2="45" stroke="#F97316" stroke-width="3" />
+                                <rect x="40" y="112" width="18" height="18" fill="none" stroke="#10B981" stroke-width="2" />
+                                <text x="65" y="75" font-size="15" font-weight="bold" fill="#0028A8">x</text>
+                                <text x="105" y="112" font-size="15" font-weight="bold" fill="#F97316">38°</text>
+                            </svg>
+                        `,
+                        options: ['52°', '62°', '142°', '42°'],
+                        answer: 0,
+                        explanation: 'El cuadradito verde indica un ángulo recto de 90°. Entonces: x + 38° = 90° → x = 90° − 38° = 52°.'
+                    },
+                    {
+                        q: 'Observa los ángulos consecutivos sobre la recta (ángulo llano). Halla "x":',
+                        svg: `
+                            <svg viewBox="0 0 260 140" class="w-64 h-36 mx-auto bg-white rounded-xl border border-slate-200 p-2">
+                                <line x1="20" y1="115" x2="240" y2="115" stroke="#0028A8" stroke-width="3" />
+                                <line x1="130" y1="115" x2="70" y2="30" stroke="#F97316" stroke-width="3" />
+                                <line x1="130" y1="115" x2="195" y2="35" stroke="#10B981" stroke-width="3" />
+                                <text x="65" y="95" font-size="14" font-weight="bold" fill="#0028A8">50°</text>
+                                <text x="122" y="65" font-size="15" font-weight="bold" fill="#F97316">x</text>
+                                <text x="172" y="95" font-size="14" font-weight="bold" fill="#10B981">60°</text>
+                            </svg>
+                        `,
+                        options: ['60°', '70°', '80°', '90°'],
+                        answer: 1,
+                        explanation: 'Sobre una recta (ángulo llano) los ángulos suman 180°: 50° + x + 60° = 180° → 110° + x = 180° → x = 70°.'
+                    },
+                    {
+                        q: 'Calcula operación combinada: S(C(40°))',
+                        options: ['50°', '130°', '140°', '40°'],
+                        answer: 1,
+                        explanation: 'Resolvemos de adentro hacia afuera: 1° C(40°) = 90° − 40° = 50°. 2° S(50°) = 180° − 50° = 130°.'
+                    }
+                ]
+            },
+            {
+                id: 11,
+                area: 'Geometría',
+                title: 'Cuadriláteros',
+                badge: 'Suma = 360°',
+                icon: 'fa-draw-polygon',
+                color: 'emerald',
+                description: 'Propiedad fundamental (suma de ángulos interiores = 360°) y cálculo del ángulo x.',
+                theoryHtml: `
+                    <div class="space-y-4">
+                        <p class="text-slate-700 text-base">
+                            Un <strong>cuadrilátero</strong> es un polígono de <strong>4 lados</strong> y <strong>4 ángulos interiores</strong>.
+                        </p>
+                        <div class="bg-emerald-50 border-2 border-emerald-300 p-4 rounded-2xl text-center">
+                            <p class="font-display font-bold text-emerald-900 text-lg">Propiedad Fundamental</p>
+                            <p class="text-slate-700 text-sm mt-1">La suma de los 4 ángulos interiores de TODO cuadrilátero siempre es <strong>360°</strong>:</p>
+                            <p class="font-display font-bold text-xl text-brandBlue mt-2">α + β + θ + ω = 360°</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <strong class="text-brandBlue block">Paralelogramos</strong>
+                                Cuadrado, rectángulo, rombo, romboide (2 pares de lados paralelos).
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <strong class="text-orange-600 block">Trapecios</strong>
+                                Tienen solo 1 par de lados opuestos paralelos (bases).
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                                <strong class="text-emerald-600 block">Trapezoides</strong>
+                                No tienen ningún par de lados paralelos.
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: '¿Cuánto suman siempre los cuatro ángulos interiores de cualquier cuadrilátero?',
+                        options: ['180°', '270°', '360°', '90°'],
+                        answer: 2,
+                        explanation: 'Por propiedad fundamental de los cuadriláteros, sus 4 ángulos interiores suman exactamente 360°.'
+                    },
+                    {
+                        q: 'Observa el cuadrilátero y calcula el valor del ángulo "x":',
+                        svg: `
+                            <svg viewBox="0 0 240 160" class="w-60 h-40 mx-auto bg-white rounded-xl border border-slate-200 p-2">
+                                <polygon points="50,30 180,25 210,130 30,135" fill="#eff6ff" stroke="#0028A8" stroke-width="3" />
+                                <text x="58" y="55" font-size="14" font-weight="bold" fill="#0028A8">100°</text>
+                                <text x="142" y="52" font-size="14" font-weight="bold" fill="#0028A8">110°</text>
+                                <text x="165" y="118" font-size="14" font-weight="bold" fill="#10B981">70°</text>
+                                <text x="48" y="122" font-size="15" font-weight="bold" fill="#F97316">x</text>
+                            </svg>
+                        `,
+                        options: ['70°', '80°', '90°', '100°'],
+                        answer: 1,
+                        explanation: 'Sumamos los 4 ángulos e igualamos a 360°: 100° + 110° + 70° + x = 360° → 280° + x = 360° → x = 80°.'
+                    },
+                    {
+                        q: 'En el siguiente cuadrilátero hay dos ángulos rectos (90°). Halla "x":',
+                        svg: `
+                            <svg viewBox="0 0 240 160" class="w-60 h-40 mx-auto bg-white rounded-xl border border-slate-200 p-2">
+                                <polygon points="45,30 155,30 205,130 45,130" fill="#ecfdf5" stroke="#10B981" stroke-width="3" />
+                                <rect x="45" y="30" width="14" height="14" fill="none" stroke="#0028A8" stroke-width="2" />
+                                <rect x="45" y="116" width="14" height="14" fill="none" stroke="#0028A8" stroke-width="2" />
+                                <text x="122" y="56" font-size="14" font-weight="bold" fill="#0028A8">125°</text>
+                                <text x="165" y="120" font-size="15" font-weight="bold" fill="#F97316">x</text>
+                            </svg>
+                        `,
+                        options: ['45°', '55°', '65°', '75°'],
+                        answer: 1,
+                        explanation: '90° + 90° + 125° + x = 360° → 305° + x = 360° → x = 55°.'
+                    },
+                    {
+                        q: '¿Cuál de estos cuadriláteros tiene sus 4 lados de igual medida y 4 ángulos rectos (90°)?',
+                        options: ['Rectángulo', 'Trapecio', 'Cuadrado', 'Romboide'],
+                        answer: 2,
+                        explanation: 'El cuadrado es el único paralelogramo regular que tiene sus 4 lados iguales y sus 4 ángulos interiores de 90°.'
+                    },
+                    {
+                        q: 'Los ángulos interiores de un cuadrilátero miden: 85°, 95°, 115° y "x". ¿Cuánto vale "x"?',
+                        options: ['55°', '65°', '75°', '85°'],
+                        answer: 1,
+                        explanation: '85° + 95° + 115° + x = 360° → 295° + x = 360° → x = 65°.'
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // ESTADO DE LA APLICACIÓN
+        // ==========================================
+        let state = {
+            view: 'home', // 'home' | 'topic' | 'exam'
+            selectedArea: 'Todos',
+            currentTopicId: null,
+            activeTab: 'theory', // 'theory' | 'practice'
+            currentQuestionIndex: 0,
+            selectedOption: null,
+            isAnswered: false,
+            topicScore: 0,
+            // Progreso guardado por tema { topicId: stars (0-3) }
+            progress: JSON.parse(localStorage.getItem('math5to_progress_pe') || '{}'),
+            // Estado del Simulacro Final
+            examQuestions: [],
+            examIndex: 0,
+            examScore: 0,
+            examAnswers: []
+        };
+
+        const appContainer = document.getElementById('app-container');
+
+        // ==========================================
+        // FUNCIONES DE UTILIDAD Y PROGRESO
+        // ==========================================
+        function saveProgress(topicId, score, total) {
+            let stars = 1;
+            if (score === total) stars = 3;
+            else if (score >= Math.ceil(total * 0.6)) stars = 2;
+
+            const currentStars = state.progress[topicId] || 0;
+            if (stars > currentStars) {
+                state.progress[topicId] = stars;
+                localStorage.setItem('math5to_progress_pe', JSON.stringify(state.progress));
+            }
+            updateHeaderStars();
+        }
+
+        function updateHeaderStars() {
+            const totalEarned = Object.values(state.progress).reduce((a, b) => a + b, 0);
+            const maxStars = TOPICS.length * 3;
+            document.getElementById('total-stars').textContent = `${totalEarned} / ${maxStars}`;
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        // ==========================================
+        // NAVEGACIÓN ENTRE VISTAS
+        // ==========================================
+        function goHome() {
+            state.view = 'home';
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterArea(area) {
+            state.selectedArea = area;
+            render();
+        }
+
+        function openTopic(topicId, initialTab = 'theory') {
+            state.view = 'topic';
+            state.currentTopicId = topicId;
+            state.activeTab = initialTab;
+            state.currentQuestionIndex = 0;
+            state.selectedOption = null;
+            state.isAnswered = false;
+            state.topicScore = 0;
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchTopicTab(tab) {
+            state.activeTab = tab;
+            if (tab === 'practice') {
+                state.currentQuestionIndex = 0;
+                state.selectedOption = null;
+                state.isAnswered = false;
+                state.topicScore = 0;
+            }
+            render();
+        }
+
+        // ==========================================
+        // LÓGICA DE EJERCICIOS POR TEMA
+        // ==========================================
+        function selectOption(idx) {
+            if (state.isAnswered) return;
+            state.selectedOption = idx;
+            state.isAnswered = true;
+
+            const topic = TOPICS.find(t => t.id === state.currentTopicId);
+            const question = topic.questions[state.currentQuestionIndex];
+            if (idx === question.answer) {
+                state.topicScore++;
+            }
+            render();
+        }
+
+        function nextQuestion() {
+            const topic = TOPICS.find(t => t.id === state.currentTopicId);
+            if (state.currentQuestionIndex < topic.questions.length - 1) {
+                state.currentQuestionIndex++;
+                state.selectedOption = null;
+                state.isAnswered = false;
+                render();
+            } else {
+                // Fin de práctica del tema
+                saveProgress(topic.id, state.topicScore, topic.questions.length);
+                if (state.topicScore >= 4) triggerConfetti();
+                state.currentQuestionIndex++; // Índice igual a length muestra resumen
+                render();
+            }
+        }
+
+        // ==========================================
+        // LÓGICA DEL SIMULACRO DE EXAMEN FINAL
+        // ==========================================
+        function startExamSimulation() {
+            // Tomar 1 pregunta aleatoria de cada uno de los 11 temas (o 10 preguntas variadas)
+            const shuffledTopics = [...TOPICS].sort(() => Math.random() - 0.5).slice(0, 10);
+            const selectedQuestions = shuffledTopics.map(t => {
+                const randQ = t.questions[Math.floor(Math.random() * t.questions.length)];
+                return {
+                    ...randQ,
+                    topicTitle: t.title,
+                    area: t.area
+                };
+            });
+
+            state.view = 'exam';
+            state.examQuestions = selectedQuestions;
+            state.examIndex = 0;
+            state.examScore = 0;
+            state.selectedOption = null;
+            state.isAnswered = false;
+            state.examAnswers = [];
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectExamOption(idx) {
+            if (state.isAnswered) return;
+            state.selectedOption = idx;
+            state.isAnswered = true;
+
+            const q = state.examQuestions[state.examIndex];
+            const isCorrect = idx === q.answer;
+            if (isCorrect) state.examScore++;
+
+            state.examAnswers.push({
+                question: q.q,
+                topicTitle: q.topicTitle,
+                isCorrect: isCorrect,
+                userChoice: q.options[idx],
+                correctChoice: q.options[q.answer]
+            });
+
+            render();
+        }
+
+        function nextExamQuestion() {
+            if (state.examIndex < state.examQuestions.length - 1) {
+                state.examIndex++;
+                state.selectedOption = null;
+                state.isAnswered = false;
+                render();
+            } else {
+                state.examIndex++; // Muestra resultado vigesimal (0 a 20)
+                if (state.examScore >= 7) triggerConfetti();
+                render();
+            }
+        }
+
+        // ==========================================
+        // RENDERIZADO DE VISTAS
+        // ==========================================
+        function render() {
+            updateHeaderStars();
+            if (state.view === 'home') {
+                renderHome();
+            } else if (state.view === 'topic') {
+                renderTopic();
+            } else if (state.view === 'exam') {
+                renderExam();
+            }
+        }
+
+        // 1. VISTA PRINCIPAL: TEMARIO INTERACTIVO
+        function renderHome() {
+            const areas = ['Todos', 'Aritmética', 'Álgebra', 'Geometría'];
+            const filteredTopics = state.selectedArea === 'Todos'
+                ? TOPICS
+                : TOPICS.filter(t => t.area === state.selectedArea);
+
+            const completedCount = Object.keys(state.progress).length;
+
+            appContainer.innerHTML = `
+                <!-- Banner de Bienvenida -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-blue-100 mb-8 relative overflow-hidden">
+                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="space-y-2 text-center md:text-left">
+                            <span class="inline-block bg-blue-100 text-brandBlue font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wide">
+                                Temario Oficial Completo (11 Temas)
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-4xl font-bold text-slate-800">
+                                ¡Prepárate para sacar <span class="text-brandBlue">20</span> en tu Examen!
+                            </h2>
+                            <p class="text-slate-600 max-w-2xl text-sm sm:text-base">
+                                Elige un tema para repasar la teoría paso a paso y resolver ejercicios interactivos. Cuando estés listo, pon a prueba todo lo aprendido en el <strong>Simulacro Final</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Tarjeta de Progreso General -->
+                        <div class="bg-gradient-to-br from-brandBlue to-blue-700 text-white p-5 rounded-3xl shadow-lg min-w-[230px] text-center">
+                            <p class="text-blue-200 text-xs font-bold uppercase tracking-wider">Temas Practicados</p>
+                            <p class="font-display text-4xl font-bold my-1">${completedCount} <span class="text-xl text-blue-300">/ ${TOPICS.length}</span></p>
+                            <div class="w-full bg-blue-900/60 h-2.5 rounded-full overflow-hidden mt-2">
+                                <div class="bg-brandMint h-full rounded-full transition-all duration-500" style="width: ${(completedCount / TOPICS.length) * 100}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros por Área -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${areas.map(area => `
+                            <button onclick="filterArea('${area}')"
+                                class="px-4 py-2 rounded-2xl font-display font-semibold text-sm transition cursor-pointer ${
+                                    state.selectedArea === area
+                                    ? 'bg-brandBlue text-white shadow-md'
+                                    : 'bg-white text-slate-600 hover:bg-blue-50 border border-slate-200'
+                                }">
+                                ${area === 'Todos' ? '📚 Todos los temas (11)' : area}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <span class="text-xs font-bold text-slate-500">
+                        Mostrando ${filteredTopics.length} temas
+                    </span>
+                </div>
+
+                <!-- Grid de Tarjetas del Temario -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${filteredTopics.map(topic => {
+                        const stars = state.progress[topic.id] || 0;
+                        const areaColors = {
+                            'Aritmética': 'bg-blue-100 text-brandBlue',
+                            'Álgebra': 'bg-orange-100 text-orange-700',
+                            'Geometría': 'bg-emerald-100 text-emerald-700'
+                        };
+
+                        return `
+                            <div class="bg-white rounded-3xl p-5 border-2 border-slate-100 shadow-sm card-hover flex flex-col justify-between">
+                                <div>
+                                    <!-- Cabecera de tarjeta -->
+                                    <div class="flex items-center justify-between gap-2 mb-3">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-8 h-8 rounded-xl bg-brandBlue text-white font-display font-bold flex items-center justify-center text-sm shadow-sm">
+                                                ${topic.id}
+                                            </span>
+                                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${areaColors[topic.area]}">
+                                                ${topic.area}
+                                            </span>
+                                        </div>
+                                        <!-- Estrellas -->
+                                        <div class="flex items-center gap-0.5 text-sm">
+                                            ${[1, 2, 3].map(s => `
+                                                <i class="fa-solid fa-star ${s <= stars ? 'text-amber-400' : 'text-slate-200'}"></i>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+
+                                    <!-- Título y Badge Ejemplo -->
+                                    <h3 class="font-display text-xl font-bold text-slate-800 mb-2 leading-snug">
+                                        ${topic.title}
+                                    </h3>
+                                    <div class="inline-block bg-slate-50 border border-slate-200 px-3 py-1 rounded-xl font-mono text-sm font-bold text-brandBlue mb-3">
+                                        Ej: ${topic.badge}
+                                    </div>
+                                    <p class="text-slate-600 text-sm mb-4">
+                                        ${topic.description}
+                                    </p>
+                                </div>
+
+                                <!-- Botones de Acción -->
+                                <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+                                    <button onclick="openTopic(${topic.id}, 'theory')"
+                                        class="py-2.5 px-3 rounded-2xl bg-blue-50 hover:bg-blue-100 text-brandBlue font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-book-open"></i> Aprender
+                                    </button>
+                                    <button onclick="openTopic(${topic.id}, 'practice')"
+                                        class="py-2.5 px-3 rounded-2xl bg-brandMint hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-pencil"></i> Practicar
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // 2. VISTA DE ESTUDIO Y PRÁCTICA DE UN TEMA
+        function renderTopic() {
+            const topic = TOPICS.find(t => t.id === state.currentTopicId);
+            if (!topic) return goHome();
+
+            appContainer.innerHTML = `
+                <div class="max-w-3xl mx-auto animate-pop">
+                    <!-- Botón Volver -->
+                    <button onclick="goHome()" class="mb-4 inline-flex items-center gap-2 text-slate-600 hover:text-brandBlue font-bold bg-white px-4 py-2 rounded-2xl shadow-sm border border-slate-200 transition cursor-pointer">
+                        <i class="fa-solid fa-arrow-left"></i> Volver al Temario
+                    </button>
+
+                    <!-- Cabecera del Tema -->
+                    <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-blue-100 mb-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-100 text-brandBlue">
+                                Tema ${topic.id} • ${topic.area}
+                            </span>
+                            <span class="font-mono font-bold text-sm bg-orange-50 text-orange-700 border border-orange-200 px-3 py-1 rounded-xl">
+                                ${topic.badge}
+                            </span>
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+                            ${topic.title}
+                        </h2>
+
+                        <!-- Pestañas Aprende / Practica -->
+                        <div class="grid grid-cols-2 gap-3 mt-5 bg-slate-100 p-1.5 rounded-2xl">
+                            <button onclick="switchTopicTab('theory')"
+                                class="py-2.5 rounded-xl font-display font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer ${
+                                    state.activeTab === 'theory'
+                                    ? 'bg-white text-brandBlue shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-700'
+                                }">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i> Aprende Fácil
+                            </button>
+                            <button onclick="switchTopicTab('practice')"
+                                class="py-2.5 rounded-xl font-display font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer ${
+                                    state.activeTab === 'practice'
+                                    ? 'bg-brandMint text-white shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-700'
+                                }">
+                                <i class="fa-solid fa-gamepad"></i> ¡A Practicar! (${topic.questions.length})
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contenido de la Pestaña -->
+                    ${state.activeTab === 'theory' ? renderTheoryTab(topic) : renderPracticeTab(topic)}
+                </div>
+            `;
+        }
+
+        function renderTheoryTab(topic) {
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100 space-y-6">
+                    ${topic.theoryHtml}
+
+                    <div class="pt-4 border-t border-slate-100 flex justify-end">
+                        <button onclick="switchTopicTab('practice')"
+                            class="w-full sm:w-auto bg-gradient-to-r from-brandMint to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-display font-bold px-6 py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-lg cursor-pointer">
+                            <span>¡Listo! Ir a los ejercicios</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPracticeTab(topic) {
+            const totalQ = topic.questions.length;
+
+            // Si ya terminó todas las preguntas del tema
+            if (state.currentQuestionIndex >= totalQ) {
+                const starsEarned = state.topicScore === totalQ ? 3 : (state.topicScore >= 3 ? 2 : 1);
+                return `
+                    <div class="bg-white rounded-3xl p-8 shadow-md border-2 border-emerald-200 text-center space-y-5 animate-pop">
+                        <div class="w-20 h-20 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl mx-auto shadow-inner">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h3 class="font-display text-3xl font-bold text-slate-800">¡Práctica Completada!</h3>
+                        <p class="text-slate-600 text-lg">
+                            Respondiste correctamente <strong class="text-brandBlue">${state.topicScore} de ${totalQ}</strong> ejercicios.
+                        </p>
+
+                        <!-- Estrellas ganadas -->
+                        <div class="flex justify-center gap-3 text-4xl py-2">
+                            ${[1, 2, 3].map(s => `
+                                <i class="fa-solid fa-star ${s <= starsEarned ? 'text-amber-400 drop-shadow' : 'text-slate-200'}"></i>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-3 pt-4">
+                            <button onclick="openTopic(${topic.id}, 'practice')"
+                                class="px-5 py-3 rounded-2xl bg-blue-50 hover:bg-blue-100 text-brandBlue font-bold transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Practicar de nuevo
+                            </button>
+                            <button onclick="goHome()"
+                                class="px-6 py-3 rounded-2xl bg-brandBlue hover:bg-blue-800 text-white font-bold shadow-md transition cursor-pointer">
+                                Elegir otro tema <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const q = topic.questions[state.currentQuestionIndex];
+            const isCorrect = state.selectedOption === q.answer;
+
+            return `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-100 space-y-6">
+                    <!-- Barra de progreso de ejercicios -->
+                    <div class="flex items-center justify-between text-sm font-bold text-slate-500">
+                        <span>Ejercicio ${state.currentQuestionIndex + 1} de ${totalQ}</span>
+                        <span class="text-emerald-600">Aciertos: ${state.topicScore}</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-brandMint h-full rounded-full transition-all duration-300" style="width: ${((state.currentQuestionIndex + 1) / totalQ) * 100}%"></div>
+                    </div>
+
+                    <!-- Enunciado de la pregunta -->
+                    <div class="space-y-4">
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-snug">
+                            ${q.q}
+                        </h3>
+                        ${q.svg ? `<div class="py-2">${q.svg}</div>` : ''}
+                    </div>
+
+                    <!-- Opciones de respuesta -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${q.options.map((opt, idx) => {
+                            let btnStyle = 'bg-slate-50 hover:bg-blue-50 border-slate-200 text-slate-800';
+                            let iconHtml = `<span class="w-7 h-7 rounded-lg bg-white border border-slate-300 flex items-center justify-center font-bold text-xs text-slate-600">${String.fromCharCode(65 + idx)}</span>`;
+
+                            if (state.isAnswered) {
+                                if (idx === q.answer) {
+                                    btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-200';
+                                    iconHtml = `<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>`;
+                                } else if (idx === state.selectedOption) {
+                                    btnStyle = 'bg-red-50 border-red-400 text-red-900';
+                                    iconHtml = `<i class="fa-solid fa-circle-xmark text-red-500 text-xl"></i>`;
+                                } else {
+                                    btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+                                }
+                            }
+
+                            return `
+                                <button onclick="selectOption(${idx})" ${state.isAnswered ? 'disabled' : ''}
+                                    class="p-4 rounded-2xl border-2 text-left font-bold text-base transition flex items-center gap-3 cursor-pointer ${btnStyle}">
+                                    ${iconHtml}
+                                    <span>${opt}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Retroalimentación paso a paso -->
+                    ${state.isAnswered ? `
+                        <div class="p-4 rounded-2xl border-2 animate-pop ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950'}">
+                            <p class="font-display font-bold text-lg mb-1">
+                                ${isCorrect ? '🎉 ¡Excelente respuesta!' : '💡 ¡Buen intento! Revisemos la solución:'}
+                            </p>
+                            <p class="text-sm leading-relaxed">${q.explanation}</p>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button onclick="nextQuestion()"
+                                class="w-full sm:w-auto bg-brandBlue hover:bg-blue-800 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                                <span>${state.currentQuestionIndex < totalQ - 1 ? 'Siguiente ejercicio' : 'Ver resultados del tema'}</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // 3. VISTA DE SIMULACRO DE EXAMEN FINAL (ESCALA VIGESIMAL 0 - 20)
+        function renderExam() {
+            const totalQ = state.examQuestions.length; // 10 preguntas (2 puntos cada una = 20 puntos)
+
+            // Pantalla de Resultados Finales
+            if (state.examIndex >= totalQ) {
+                const notaVigesimal = state.examScore * 2;
+                let mensaje = '';
+                let logro = '';
+                if (notaVigesimal >= 18) {
+                    logro = 'AD - Logro Destacado';
+                    mensaje = '¡Felicitaciones! Dominas todos los temas del examen final.';
+                } else if (notaVigesimal >= 14) {
+                    logro = 'A - Logro Esperado';
+                    mensaje = '¡Muy bien! Estás listo para tu examen, sigue repasando.';
+                } else if (notaVigesimal >= 11) {
+                    logro = 'B - En Proceso';
+                    mensaje = '¡Buen esfuerzo! Repasa los temas donde tuviste dudas.';
+                } else {
+                    logro = 'C - En Inicio';
+                    mensaje = '¡No te rindas! Vuelve al temario y practica paso a paso.';
+                }
+
+                return `
+                    <div class="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-blue-200 animate-pop space-y-6">
+                        <div class="text-center space-y-3">
+                            <span class="inline-block bg-orange-100 text-orange-800 font-extrabold text-xs px-3 py-1 rounded-full uppercase">
+                                Resultados del Simulacro Final
+                            </span>
+                            <h2 class="font-display text-3xl font-bold text-slate-800">Libreta de Calificación</h2>
+
+                            <!-- Nota Vigesimal Peruana -->
+                            <div class="w-36 h-36 rounded-3xl bg-gradient-to-br from-brandBlue to-blue-700 text-white flex flex-col items-center justify-center mx-auto shadow-lg border-4 border-blue-200 my-4">
+                                <span class="text-xs uppercase font-bold text-blue-200">Nota Final</span>
+                                <span class="font-display text-5xl font-bold ${notaVigesimal >= 11 ? 'text-white' : 'text-red-300'}">
+                                    ${notaVigesimal < 10 ? '0' + notaVigesimal : notaVigesimal}
+                                </span>
+                                <span class="text-xs font-bold text-emerald-300 mt-1">${logro}</span>
+                            </div>
+
+                            <p class="text-slate-700 font-semibold text-lg">${mensaje}</p>
+                            <p class="text-sm text-slate-500">Acertaste ${state.examScore} de ${totalQ} preguntas (2 puntos cada una).</p>
+                        </div>
+
+                        <!-- Resumen de respuestas -->
+                        <div class="space-y-2 border-t border-slate-200 pt-4">
+                            <h3 class="font-display font-bold text-slate-700 mb-3">Revisión por pregunta:</h3>
+                            ${state.examAnswers.map((ans, i) => `
+                                <div class="p-3 rounded-2xl border flex items-start justify-between gap-3 text-sm ${ans.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-red-50/70 border-red-200'}">
+                                    <div>
+                                        <span class="text-xs font-bold text-slate-500">${i + 1}. ${ans.topicTitle}</span>
+                                        <p class="font-bold text-slate-800">${ans.question}</p>
+                                        ${!ans.isCorrect ? `<p class="text-xs text-emerald-700 font-bold mt-1">Respuesta correcta: ${ans.correctChoice}</p>` : ''}
+                                    </div>
+                                    <span class="font-bold px-2 py-1 rounded-lg text-xs shrink-0 ${ans.isCorrect ? 'bg-emerald-600 text-white' : 'bg-red-500 text-white'}">
+                                        ${ans.isCorrect ? '+2 pts' : '0 pts'}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-3 pt-4">
+                            <button onclick="startExamSimulation()"
+                                class="px-5 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold shadow transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Nuevo Simulacro
+                            </button>
+                            <button onclick="goHome()"
+                                class="px-6 py-3 rounded-2xl bg-brandBlue hover:bg-blue-800 text-white font-bold shadow transition cursor-pointer">
+                                Volver al Temario
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const q = state.examQuestions[state.examIndex];
+            const isCorrect = state.selectedOption === q.answer;
+
+            return `
+                <div class="max-w-3xl mx-auto animate-pop">
+                    <div class="flex items-center justify-between mb-4">
+                        <button onclick="goHome()" class="text-slate-600 hover:text-red-600 font-bold bg-white px-4 py-2 rounded-2xl shadow-sm border border-slate-200 text-sm cursor-pointer">
+                            <i class="fa-solid fa-xmark mr-1"></i> Salir del Simulacro
+                        </button>
+                        <span class="bg-orange-100 text-orange-800 font-display font-bold px-4 py-1.5 rounded-2xl text-sm">
+                            🏆 Simulacro Examen Final (20 pts)
+                        </span>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-orange-200 space-y-6">
+                        <div class="flex items-center justify-between text-sm font-bold">
+                            <span class="text-slate-500">Pregunta ${state.examIndex + 1} de ${totalQ}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-brandBlue text-xs">${q.topicTitle}</span>
+                        </div>
+
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-orange-500 h-full rounded-full transition-all duration-300" style="width: ${((state.examIndex + 1) / totalQ) * 100}%"></div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
+                                ${q.q}
+                            </h3>
+                            ${q.svg ? `<div class="py-2">${q.svg}</div>` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${q.options.map((opt, idx) => {
+                                let btnStyle = 'bg-slate-50 hover:bg-orange-50 border-slate-200 text-slate-800';
+                                if (state.isAnswered) {
+                                    if (idx === q.answer) btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-extrabold';
+                                    else if (idx === state.selectedOption) btnStyle = 'bg-red-50 border-red-400 text-red-900';
+                                    else btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+                                }
+                                return `
+                                    <button onclick="selectExamOption(${idx})" ${state.isAnswered ? 'disabled' : ''}
+                                        class="p-4 rounded-2xl border-2 text-left font-bold text-base transition flex items-center gap-3 cursor-pointer ${btnStyle}">
+                                        <span class="w-7 h-7 rounded-lg bg-white border border-slate-300 flex items-center justify-center font-bold text-xs text-slate-600">
+                                            ${String.fromCharCode(65 + idx)}
+                                        </span>
+                                        <span>${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${state.isAnswered ? `
+                            <div class="p-4 rounded-2xl border-2 animate-pop ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950'}">
+                                <p class="font-bold mb-1">${isCorrect ? '✅ ¡Correcto! (+2 puntos)' : '❌ Incorrecto'}</p>
+                                <p class="text-sm">${q.explanation}</p>
+                            </div>
+                            <div class="flex justify-end">
+                                <button onclick="nextExamQuestion()"
+                                    class="w-full sm:w-auto bg-brandBlue hover:bg-blue-800 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-md transition cursor-pointer">
+                                    ${state.examIndex < totalQ - 1 ? 'Siguiente pregunta →' : 'Ver mi Nota Final (0 - 20)'}
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Inicializar aplicación al cargar
+        window.onload = function() {
+            render();
+        };
+    </script>
+</body>
+</html>
